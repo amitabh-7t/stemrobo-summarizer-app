@@ -2,7 +2,7 @@
 
 English and Hindi document summaries, each guaranteed **≤ 500 words**.
 
-Upload a **.txt**, **.pdf**, **.docx** or **.doc** file and get a concise English summary and a Devanagari Hindi translation through a Gradio web interface. The **default engine** is API-based: **Groq** first (Llama 3.3 / GPT-OSS) for the English summary and the Hindi translation, then **Gemini 3.5 Flash** (or Flash-Lite) if Groq is unavailable. The 500-word cap is enforced in code. If both APIs fail, or you choose the open-source engine, it runs two Hugging Face models locally (`pszemraj/led-large-book-summary` and `facebook/nllb-200-distilled-600M`) with a TextRank fallback. The live Space uses the API engine (keys are Space secrets, not in this repo).
+Upload a **.txt**, **.pdf**, **.docx** or **.doc** file and get a concise English summary and a Devanagari Hindi translation through a Gradio web interface. The **default engine** is API-based: **Groq** first (`openai/gpt-oss-120b`, then GPT-OSS 20B / Qwen) for the English summary and the Hindi translation, then **Gemini 3.5 Flash** (or Flash-Lite) if Groq is unavailable. The 500-word cap is enforced in code. If both APIs fail, or you choose the open-source engine, it runs two Hugging Face models locally (`pszemraj/led-large-book-summary` and `facebook/nllb-200-distilled-600M`) with a TextRank fallback. The live Space uses the API engine (keys are Space secrets, not in this repo).
 
 STEMROBO Technologies AI Engineer assignment · Amitabh Thakur
 
@@ -40,7 +40,7 @@ file → extract → clean → chunk → LED summary → word cap → NLLB (en�
 
 | Role | Model | Why this one |
 |---|---|---|
-| Default English + Hindi | Groq (`llama-3.3-70b-versatile`, then `openai/gpt-oss-20b` / `llama-3.1-8b-instant`) | Fast hosted LLM; no local GPU or 4 GB model download. Used by the live Space. |
+| Default English + Hindi | Groq (`openai/gpt-oss-120b`, then `openai/gpt-oss-20b` / `qwen/qwen3.8-27b`) | Fast hosted LLM; no local GPU or 4 GB model download. Used by the live Space. Override with `GROQ_MODEL`. |
 | API fallback | Gemini 3.5 Flash, then Gemini 3.5 Flash-Lite | Used when Groq is unset or fails. Accepts `GEMINI_API_KEY` or `GOOGLE_API_KEY`. |
 | Optional local English | `pszemraj/led-large-book-summary` (LED, ~460M) | Long-document abstractive model for offline use; writes its own sentences rather than copying the source. On Sample_2, BART was faster but **79%** of its output was copied word-for-word from the story, against **16%** for LED. |
 | Optional local Hindi | `facebook/nllb-200-distilled-600M` | Sentence-level English→Hindi; Devanagari output. Licensed **CC-BY-NC-4.0 (non-commercial)**. |

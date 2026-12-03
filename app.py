@@ -49,7 +49,7 @@ footer {display:none !important;}
 ABOUT = f"""
 **How it works.** Text is extracted (pypdf, python-docx, antiword / a pure-Python reader for legacy .doc), cleaned
 (page numbers, running headers, publisher boilerplate removed) and summarised. The default **API** engine calls
-**Groq** first (Llama 3.3 / GPT-OSS) for the English summary and the Hindi translation, then **Gemini 3.5 Flash**
+**Groq** first (`openai/gpt-oss-120b`, then GPT-OSS 20B / Qwen) for the English summary and the Hindi translation, then **Gemini 3.5 Flash**
 (or Flash-Lite) if Groq is unavailable. A hard word cap trims both outputs to whole sentences so each is
 **≤ {MAX_WORDS} words**. If no API key is set, or both APIs fail, the app can use the local open-source models
 (**{SUMMARY_MODEL}** and **{TRANSLATION_MODEL}**) when they are installed, or an extractive TextRank fallback.

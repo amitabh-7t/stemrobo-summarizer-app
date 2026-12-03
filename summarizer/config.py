@@ -7,10 +7,11 @@ SUMMARY_MODEL = os.environ.get("SUMMARY_MODEL", "pszemraj/led-large-book-summary
 TRANSLATION_MODEL = os.environ.get("TRANSLATION_MODEL", "facebook/nllb-200-distilled-600M")
 FALLBACK_TRANSLATION_MODEL = "Helsinki-NLP/opus-mt-en-hi"
 # API models (Space default). Local LED/NLLB remain available as an engine option.
+# This Groq account does not have Llama 3.3; GPT-OSS and Qwen are the chat models it can call.
 GROQ_MODELS = [
-    os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+    os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
     "openai/gpt-oss-20b",
-    "llama-3.1-8b-instant",
+    "qwen/qwen3.8-27b",
 ]
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
 CHUNK_WORDS = 2200                                      # ~3,000 LED tokens per chunk, inside the 4,096-token input we feed

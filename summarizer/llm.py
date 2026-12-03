@@ -5,13 +5,21 @@ Never include key material in raised error messages.
 """
 from __future__ import annotations
 import json
+import logging
 import urllib.error
 import urllib.request
 
 from .config import GEMINI_MODELS, GROQ_MODELS, gemini_key, groq_key
 
+log = logging.getLogger("summarizer")
+
+# urllib's default User-Agent ("Python-urllib/...") is blocked by Groq's
+# Cloudflare with HTTP 403 / error 1010. A normal UA is required.
+_UA = "Mozilla/5.0 (compatible; STEMROBO-Summarizer/1.0; +https://huggingface.co/spaces/amitabhthakur/stemrobo-summarizer)"
+
 
 def _http_json(url: str, payload: dict, headers: dict, timeout: int = 120) -> dict:
+    headers = {**headers, "User-Agent": headers.get("User-Agent") or _UA}
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -23,7 +31,6 @@ def _http_json(url: str, payload: dict, headers: dict, timeout: int = 120) -> di
             return json.load(resp)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")[:300]
-        # Strip anything that looks like a key if a provider echoed it.
         for secret in filter(None, (groq_key(), gemini_key())):
             body = body.replace(secret, "<redacted>")
         raise RuntimeError(f"HTTP {e.code} from {url.split('?')[0]}: {body}") from None
@@ -35,7 +42,6 @@ def groq_complete(prompt: str) -> tuple[str, str]:
     if not key:
         raise RuntimeError("GROQ_API_KEY is not set")
     last = None
-    # De-duplicate while keeping order (GROQ_MODEL may repeat a fallback).
     seen, models = set(), []
     for m in GROQ_MODELS:
         if m and m not in seen:
@@ -52,17 +58,21 @@ def groq_complete(prompt: str) -> tuple[str, str]:
                     "max_tokens": 3000,
                 },
                 {
-                    "Content-Type": "application-json" if False else "application/json",
+                    "Content-Type": "application/json",
                     "Authorization": f"Bearer {key}",
+                    "User-Agent": _UA,
                 },
             )
-            text = (data["choices"][0]["message"]["content"] or "").strip()
+            message = (data["choices"][0].get("message") or {})
+            text = (message.get("content") or "").strip()
             if not text:
                 last = RuntimeError(f"{model} returned an empty completion")
+                log.warning("Groq model %s returned empty content; trying the next model", model)
                 continue
             return text, model
         except Exception as e:
             last = e
+            log.warning("Groq model %s failed: %s", model, e)
     raise RuntimeError(f"Groq failed: {last}")
 
 
@@ -80,7 +90,7 @@ def gemini_complete(prompt: str) -> tuple[str, str]:
                     "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                     "generationConfig": {"temperature": 0.2, "maxOutputTokens": 3000},
                 },
-                {"Content-Type": "application/json", "x-goog-api-key": key},
+                {"Content-Type": "application/json", "x-goog-api-key": key, "User-Agent": _UA},
             )
             parts = data["candidates"][0]["content"]["parts"]
             text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
