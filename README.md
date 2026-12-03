@@ -2,7 +2,7 @@
 
 English and Hindi document summaries, each guaranteed **≤ 500 words**.
 
-Upload a **.txt**, **.pdf**, **.docx** or **.doc** file and get a concise English summary and a Devanagari Hindi translation through a Gradio web interface. The **default engine** is API-based: **Groq** first (`openai/gpt-oss-120b`, then GPT-OSS 20B / Qwen) for the English summary and the Hindi translation, then **Gemini 3.5 Flash** (or Flash-Lite) if Groq is unavailable. The 500-word cap is enforced in code. If both APIs fail, or you choose the open-source engine, it runs two Hugging Face models locally (`pszemraj/led-large-book-summary` and `facebook/nllb-200-distilled-600M`) with a TextRank fallback. The live Space uses the API engine (keys are Space secrets, not in this repo).
+Upload a **.txt**, **.pdf**, **.docx** or **.doc** file and get a concise English summary and a Devanagari Hindi translation through a Gradio web interface. The engine is chosen automatically: **Groq** first (`openai/gpt-oss-120b`, then GPT-OSS 20B / Qwen) for the English summary and the Hindi translation, then **Gemini 3.5 Flash** (or Flash-Lite) if Groq is unavailable. There is no model picker in the UI. The 500-word cap is enforced in code. If both APIs fail, two Hugging Face models can run locally (`pszemraj/led-large-book-summary` and `facebook/nllb-200-distilled-600M`), with a TextRank fallback. The live Space uses the API engine (keys are Space secrets, not in this repo).
 
 STEMROBO Technologies AI Engineer assignment · Amitabh Thakur
 
@@ -12,12 +12,12 @@ STEMROBO Technologies AI Engineer assignment · Amitabh Thakur
 
 - Drag-and-drop upload for `.txt`, `.pdf`, `.docx` and legacy `.doc` files (up to 25 MB)
 - Abstractive English summary with a hard **500-word** cap, then sentence-by-sentence Hindi translation (also capped at 500 words)
-- Short / medium / detailed length targets (150 / 300 / 400 English words)
-- Side-by-side English and Hindi panels with live word counts, copy buttons, and `.txt` / `.docx` download
-- Progress updates while a file is processed, plus clear error messages (unsupported type, empty file, extraction failure)
-- Default API engine (Groq, then Gemini) when `GROQ_API_KEY` and/or `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) are set
-- Works offline with the open-source engine and no vendor key; TextRank is the last-resort fallback
-- Extractive TextRank fallback if a model cannot load
+- Short / Medium / Detailed length targets (150 / 300 / 400 English words); no model or engine picker
+- Side-by-side English and Hindi cards with word counts (`243 / 500 words`), copy buttons, and `.txt` / `.docx` download
+- A prominent Summarize button with progress and status, plus a “Try a sample document” shortcut
+- Clear error messages (unsupported type, empty file, extraction failure)
+- Automatic API engine (Groq, then Gemini) when `GROQ_API_KEY` and/or `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) are set; a subtle “Powered by …” note shows which engine served the result
+- Works offline with local open-source models if they are installed and no vendor key is set; TextRank is the last-resort fallback
 
 ## Architecture
 

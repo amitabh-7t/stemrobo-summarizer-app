@@ -39,9 +39,17 @@ def test_tc20_exports_txt_and_docx(sample, monkeypatch):
     assert any("हिंदी सारांश।" in p.text for p in d.paragraphs)
 
 
-def test_tc21_ui_builds():
+def test_tc21_ui_builds_without_engine_selector():
+    import json
     import app
-    assert app.build_ui() is not None
+    demo = app.build_ui()
+    assert demo is not None
+    cfg = json.dumps(getattr(demo, "config", None) or demo.get_config())
+    # Engine / model selection was removed from the UI; the chain runs automatically.
+    assert "Open-source (local models)" not in cfg
+    assert "API (Groq, then Gemini)" not in cfg
+    assert "Gemini (needs GEMINI_API_KEY)" not in cfg
+    assert "Summarizer App" in cfg or "Summarizer App" in (getattr(demo, "title", "") or "")
 
 
 @pytest.mark.models
