@@ -1,0 +1,122 @@
+{
+ "env": {
+  "python": "3.13.5",
+  "device": "cpu",
+  "cpus": 8,
+  "pszemraj/led-large-book-summary": {
+   "load_s": 2.7,
+   "params_M": 460
+  },
+  "facebook/nllb-200-distilled-600M": {
+   "load_s": 2.0,
+   "params_M": 615
+  }
+ },
+ "runs": [
+  {
+   "file": "Sample_1.pdf",
+   "pages": 9,
+   "source_words": 2447,
+   "method": "abstractive LED map-reduce (2 chunks, 1 level)",
+   "extract_s": 0.23,
+   "total_s": 45.5,
+   "en_words": 298,
+   "hi_words": 330,
+   "warnings": [],
+   "en_ok": true,
+   "hi_ok": true,
+   "devanagari": true,
+   "english": "The Red Death The pestilence had long devastated the country. Blood was its Avatar and its seal -- the redness and the horror of blood. Prince Prospero, happy and dauntless and sagacious, he summoned a thousand hale and light-hearted friends from among the knights and dames of his court to one of his castellated abbeys. This was an extensive and magnificent structure, the creation of the prince's own eccentric yet august taste. The narrator describes the seven rooms in which the party is held. Each room is decorated with elaborate and unusual decorations. The guests are treated to a masked ball where they can wear masks and perform various bizarre dances. The queen of the red death makes her first appearance as she chases after a cloaked figure who has entered one of the chambers. She is followed by several others who look on in horror and disgust. The revelers rush through the six chambers, but none of them follow Prospero as he runs through them. The Red Death is close behind him, coming to within three or four feet of reaching the furthest of the retreating figure when the latter turns suddenly and confronts his pursuer. There is a sharp cry, and the dagger drops gleaming on the floor. The dagger drops onto the sable carpet, upon which, instantly, Prospero falls prostrate in death. The crowd of revelers rushes into the black apartment, grabs the mummer, who is now standing upright and motionless within the shadow of the ebony clock. They gasp in horror at the grave-looking body inside the mask. They handle the dead body with such violence that they ignore the grave cerements and corpse-like mask. Now it is acknowledged that the Red Death has come. He had come like a thief in the night.",
+   "hindi": "लाल मृत्यु महामारी ने लंबे समय से देश को तबाह कर दिया था। खून उसका अवतार था और उसकी मुहर-- खून की लालसा और भय। राजकुमार प्रोस्पेरो, खुश और निर्भय और चतुर, उसने अपने महल के एक अभयारण्य में अपने दरबार के शूरवीरों और महिलाओं के बीच से एक हजार हले और हल्के दिल वाले दोस्तों को बुलाया। यह एक विशाल और भव्य संरचना थी, राजकुमार के स्वयं के विचित्र लेकिन अभिमानी स्वाद का निर्माण। कथाकार उन सात कमरे का वर्णन करता है जिनमें पार्टी आयोजित की जाती है। प्रत्येक कमरे में परिष्कृत और असामान्य सजावट है। मेहमानों को एक मुखौटादार बॉल दिया जाता है जहां वे मुखौटा पहन सकते हैं और विभिन्न विचित्र नृत्य कर सकते हैं। लाल मृत्यु की रानी अपनी पहली उपस्थिति करती है क्योंकि वह एक छिपा हुआ आकृति का पीछा करती है जो कक्षों में से एक में प्रवेश कर चुकी है। उसके पीछे कई अन्य लोग भी हैं जो भयभीत और घृणित रूप से देखते हैं। वे छह कक्षों के माध्यम से दौड़ते हैं, लेकिन उनमें से कोई भी प्रोस्पेरो का पीछा नहीं करता है। रेड डेथ उसके पीछे है, पीछे हटने वाले आंकड़े के सबसे दूर तक पहुंचने के तीन या चार फीट के भीतर आ रहा है जब बाद वाला अचानक मुड़ता है और अपने पीछा करने वाले का सामना करता है। वहाँ एक तेज रोना है, और dagger जमीन पर चमकता गिर जाता है. दाग साबर कालीन पर गिर जाता है, जिस पर, तुरंत, प्रोस्पेरो झुके हुए मर जाता है। जश्न मना रहे लोगों की भीड़ काले अपार्टमेंट में दौड़ती है, मम्मर को पकड़ती है, जो अब ईबोनी घड़ी की छाया में खड़ी और मूक है। वे मास्क के अंदर कब्र की तरह दिखने वाले शरीर पर भय से सांस लेते हैं। वे शव को इतनी हिंसकता से संभालते हैं कि वे कब्रों और शव जैसे मुखौटे को अनदेखा करते हैं। अब यह स्वीकार किया गया है कि लाल मृत्यु आ गई है। वह रात में चोर की तरह आया था।"
+  },
+  {
+   "file": "Sample_2.pdf",
+   "pages": 19,
+   "source_words": 3957,
+   "method": "abstractive LED map-reduce (2 chunks, 1 level)",
+   "extract_s": 0.19,
+   "total_s": 41.0,
+   "en_words": 345,
+   "hi_words": 399,
+   "warnings": [],
+   "en_ok": true,
+   "hi_ok": true,
+   "devanagari": true,
+   "english": "Edgar Allan Poe begins his narrative by explaining that he is not insane. He goes back to the beginning of his life and explains how he came to be an alcoholic and a monster. He was very fond of animals as a child, especially fond of birds, fish, dogs, and cats. He had a black cat named Pluto who became his best friend and constant companion. Over time, however, their friendship ended and Edgar's temperament changed. He became moody, irritable, and spiteful to his wife. He neglected his pets and even neglected them for a while until one day he decided to kill the cat. He cut off one of its eyes from the socket. For months he could not get rid of the feeling of revulsion and guilt but eventually overcame it. Now living in the house of \"more than infamy,\" he comes across the black cat again. He tries to buy it from the landlord, but the cat has no interest in him. Eventually he comes to loathe it as well. The monster becomes even more of a threat to Victor's peace of mind. It follows his every move, and sits beneath his chair or leaps on his knees, covering him with its long claws and trailing behind him at all times. More than once, Victor has been prevented from killing the beast by fear of retribution for his past crime, but more importantly by \"absolute dread of the beast. This dread was not exactly a dread of physical evil-and yet I should be at a loss how otherwise to define it. I am almost ashamed to own--yes, even in this felon's cell, I'm almost ashamedTo own that the terror and horror with which the animal inspired me had been heightened by one of the merest chimeras it would be possible to conceive. My wife had called his attention more than once to the character of the mark of white hair, of which he has spoken, and which constituted the sole visible difference between the strange beast and the one he had destroyed.",
+   "hindi": "एडगर एलन पो ने अपनी कहानी को यह बताते हुए शुरू किया कि वह पागल नहीं है। वह अपने जीवन की शुरुआत में वापस जाता है और बताता है कि वह कैसे एक शराबी और एक राक्षस बन गया। बचपन में वह जानवरों से बहुत प्यार करता था, खासकर पक्षियों, मछलियों, कुत्तों और बिल्लियों से। उनके पास प्लूटो नामक एक काला बिल्ली थी जो उनका सबसे अच्छा दोस्त और निरंतर साथी बन गई। समय के साथ, हालांकि, उनकी दोस्ती समाप्त हो गई और एडगर का स्वभाव बदल गया। वह अपनी पत्नी के प्रति क्रोधित, चिड़चिड़ा और नाराज हो गया। वह अपने पालतू जानवरों की उपेक्षा करता था और कुछ समय के लिए उन्हें उपेक्षा भी करता था जब तक कि एक दिन उसने बिल्ली को मारने का फैसला नहीं किया। उसने सोकेट से उसकी एक आंख काट दी। कई महीनों तक वह घिनौना और दोषी महसूस करने से छुटकारा नहीं पा सका, लेकिन अंततः उसे दूर कर दिया। अब \"अपमान से अधिक\" के घर में रहते हुए, वह फिर से काले बिल्ली से मिलता है। वह इसे घर के मालिक से खरीदने की कोशिश करता है, लेकिन बिल्ली में उसकी कोई दिलचस्पी नहीं है। अंततः वह भी इससे नफरत करने लगता है। राक्षस विक्टर के मन की शांति के लिए और भी अधिक खतरा बन जाता है। यह उसके हर कदम का पालन करता है, और उसकी कुर्सी के नीचे बैठता है या उसके घुटनों पर कूदता है, उसे अपने लंबे नाखूनों के साथ कवर और हर समय उसके पीछे पीछे पीछे. एक से अधिक बार, विक्टर को अपने अतीत के अपराध के लिए प्रतिशोध के डर से जानवर को मारने से रोका गया है, लेकिन इससे भी महत्वपूर्ण बात यह है कि \"पशु का पूर्ण भय। यह भय शारीरिक बुराई का भय नहीं था- और फिर भी मुझे यह समझ नहीं आ रहा था कि इसे कैसे परिभाषित किया जाए। हाँ, यहां तक कि इस अपराधी की सेल में, मैं लगभग शर्मिंदा हूं कि इस जानवर ने मुझे जो आतंक और भय से प्रेरित किया था, उसे सबसे सरल चिमरे में से एक द्वारा बढ़ाया गया था जिसे कल्पना करना संभव था। मेरी पत्नी ने एक से अधिक बार उसका ध्यान उस सफेद बालों के निशान के चरित्र पर आकर्षित किया था, जिसके बारे में उसने बात की थी, और जो अजीब जानवर और उस जानवर के बीच एकमात्र दृश्य अंतर था जिसे उसने नष्ट कर दिया था।"
+  },
+  {
+   "file": "short_report.txt",
+   "pages": null,
+   "source_words": 55,
+   "method": "passthrough (document shorter than target)",
+   "extract_s": 0.0,
+   "total_s": 4.2,
+   "en_words": 55,
+   "hi_words": 65,
+   "warnings": [],
+   "en_ok": true,
+   "hi_ok": true,
+   "devanagari": true,
+   "english": "Solar Pump Pilot Report The district installed 120 solar water pumps across 14 villages in 2025.\nAverage diesel spending fell by 62 percent within six months.\nFarmers reported more reliable irrigation during the summer season.\nMaintenance training was given to 30 local technicians.\nThe report recommends scaling the programme to 40 more villages next year.",
+   "hindi": "सौर पंप पायलट रिपोर्ट जिले ने 2025 में 14 गांवों में 120 सौर जल पंप स्थापित किए। छह महीने के भीतर औसत डीजल खर्च 62 प्रतिशत कम हो गया। गर्मियों के मौसम में किसानों ने अधिक विश्वसनीय सिंचाई की सूचना दी। 30 स्थानीय तकनीशियनों को रखरखाव प्रशिक्षण दिया गया। रिपोर्ट में अगले वर्ष कार्यक्रम को 40 और गांवों तक बढ़ाने की सिफारिश की गई है।"
+  },
+  {
+   "file": "short_report.docx",
+   "pages": null,
+   "source_words": 55,
+   "method": "passthrough (document shorter than target)",
+   "extract_s": 0.01,
+   "total_s": 4.3,
+   "en_words": 55,
+   "hi_words": 65,
+   "warnings": [],
+   "en_ok": true,
+   "hi_ok": true,
+   "devanagari": true,
+   "english": "Solar Pump Pilot Report The district installed 120 solar water pumps across 14 villages in 2025.\nAverage diesel spending fell by 62 percent within six months.\nFarmers reported more reliable irrigation during the summer season.\nMaintenance training was given to 30 local technicians.\nThe report recommends scaling the programme to 40 more villages next year.",
+   "hindi": "सौर पंप पायलट रिपोर्ट जिले ने 2025 में 14 गांवों में 120 सौर जल पंप स्थापित किए। छह महीने के भीतर औसत डीजल खर्च 62 प्रतिशत कम हो गया। गर्मियों के मौसम में किसानों ने अधिक विश्वसनीय सिंचाई की सूचना दी। 30 स्थानीय तकनीशियनों को रखरखाव प्रशिक्षण दिया गया। रिपोर्ट में अगले वर्ष कार्यक्रम को 40 और गांवों तक बढ़ाने की सिफारिश की गई है।"
+  },
+  {
+   "file": "short_report.doc",
+   "pages": null,
+   "source_words": 55,
+   "method": "passthrough (document shorter than target)",
+   "extract_s": 0.01,
+   "total_s": 4.4,
+   "en_words": 55,
+   "hi_words": 65,
+   "warnings": [],
+   "en_ok": true,
+   "hi_ok": true,
+   "devanagari": true,
+   "english": "Solar Pump Pilot Report The district installed 120 solar water pumps across 14 villages in 2025.\nAverage diesel spending fell by 62 percent within six months.\nFarmers reported more reliable irrigation during the summer season.\nMaintenance training was given to 30 local technicians.\nThe report recommends scaling the programme to 40 more villages next year.",
+   "hindi": "सौर पंप पायलट रिपोर्ट जिले ने 2025 में 14 गांवों में 120 सौर जल पंप स्थापित किए। छह महीने के भीतर औसत डीजल खर्च 62 प्रतिशत कम हो गया। गर्मियों के मौसम में किसानों ने अधिक विश्वसनीय सिंचाई की सूचना दी। 30 स्थानीय तकनीशियनों को रखरखाव प्रशिक्षण दिया गया। रिपोर्ट में अगले वर्ष कार्यक्रम को 40 और गांवों तक बढ़ाने की सिफारिश की गई है।"
+  }
+ ],
+ "ui": [
+  {
+   "file": "short_report.docx",
+   "ok": true,
+   "en_badge": "English: 55 / 500 words ✓",
+   "hi_badge": "Hindi: 65 / 500 words ✓",
+   "txt": "short_report_summary.txt",
+   "docx": "short_report_summary.docx",
+   "s": 5.8
+  },
+  {
+   "file": "Sample_2.pdf",
+   "ok": true,
+   "en_badge": "English: 345 / 500 words ✓",
+   "hi_badge": "Hindi: 399 / 500 words ✓",
+   "txt": "Sample_2_summary.txt",
+   "docx": "Sample_2_summary.docx",
+   "s": 48.2
+  },
+  {
+   "file": "bad.png",
+   "ok": true,
+   "error": "Invalid file type. Please upload a file that is one of these formats: ['.txt', '.pdf', '.docx', '.doc']"
+  }
+ ]
+}

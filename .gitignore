@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Local app state
+gradio_urls.txt
+.gradio/
+.env
+.DS_Store
+Thumbs.db
+
+# Model / download caches — never commit these
+.cache/
+hf_cache/
+~/.cache/
+
+# Archives (the project zip is not part of the repo)
+*.zip
