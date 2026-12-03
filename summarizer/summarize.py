@@ -52,17 +52,7 @@ def summarize_english(text: str, target: int) -> tuple[str, int, str]:
 
 
 def _gemini(prompt: str) -> str:
-    import urllib.request
-    last = None
-    for m in GEMINI_MODELS:
-        try:
-            req = urllib.request.Request(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                data=json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                                 "generationConfig": {"temperature": 0.2, "maxOutputTokens": 3000}}).encode(),
-                headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key()})
-            d = json.load(urllib.request.urlopen(req, timeout=90))
-            return "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought")).strip()
-        except Exception as e:
-            last = e
-    raise RuntimeError(f"Gemini failed: {last}")
+    """Backward-compatible wrapper around llm.gemini_complete (returns text only)."""
+    from .llm import gemini_complete
+    text, _model = gemini_complete(prompt)
+    return text

@@ -1,16 +1,35 @@
-"""Gradio GUI entry point.
+"""Gradio GUI entry point for local use and Hugging Face Spaces.
 
-    python app.py                 # local: http://127.0.0.1:7860
+    python app.py                 # binds 0.0.0.0:7860 (Spaces and local)
     python app.py --share         # also prints a public https://<id>.gradio.live URL
 """
 from __future__ import annotations
-import argparse, inspect, logging, sys
+import argparse, inspect, logging, os, sys
 from pathlib import Path
 
 import gradio as gr
 
 from summarizer import extract, ExtractionError, summarize_document, save_txt, save_docx
-from summarizer.config import MAX_WORDS, LENGTHS, DEFAULT_LENGTH, ENGINES, SUPPORTED, MAX_UPLOAD_MB, SUMMARY_MODEL, TRANSLATION_MODEL
+from summarizer.config import (
+    MAX_WORDS, LENGTHS, DEFAULT_LENGTH, ENGINES, DEFAULT_ENGINE, SUPPORTED,
+    MAX_UPLOAD_MB, SUMMARY_MODEL, TRANSLATION_MODEL,
+)
+
+# ZeroGPU requires at least one @spaces.GPU entry point when the Space runs on
+# that free hardware. cpu-basic Gradio Spaces now need a Hugging Face PRO plan,
+# so this app stays on ZeroGPU with a no-op-if-missing decorator. The package
+# is preinstalled on ZeroGPU; locally the decorator is skipped if absent.
+try:
+    import spaces
+except ImportError:
+    class spaces:  # type: ignore
+        @staticmethod
+        def GPU(*args, **kwargs):
+            def decorator(fn):
+                return fn
+            if args and callable(args[0]) and not kwargs:
+                return args[0]
+            return decorator
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 SAMPLES = sorted(str(p) for p in (Path(__file__).parent / "samples").glob("*") if p.suffix.lower() in SUPPORTED)
@@ -29,15 +48,16 @@ footer {display:none !important;}
 
 ABOUT = f"""
 **How it works.** Text is extracted (pypdf, python-docx, antiword / a pure-Python reader for legacy .doc), cleaned
-(page numbers, running headers, publisher boilerplate removed), split into ~2,200-word chunks on sentence boundaries and
-summarised abstractively with **{SUMMARY_MODEL}** (map-reduce). The English summary is translated sentence-by-sentence to
-Hindi with **{TRANSLATION_MODEL}**. A hard word cap trims both outputs to whole sentences so each is **≤ {MAX_WORDS} words**.
-If a model cannot load, an extractive TextRank summary is returned instead. Gemini is optional (key in `GEMINI_API_KEY`).
+(page numbers, running headers, publisher boilerplate removed) and summarised. The default **API** engine calls
+**Groq** first (Llama 3.3 / GPT-OSS) for the English summary and the Hindi translation, then **Gemini 3.5 Flash**
+(or Flash-Lite) if Groq is unavailable. A hard word cap trims both outputs to whole sentences so each is
+**≤ {MAX_WORDS} words**. If no API key is set, or both APIs fail, the app can use the local open-source models
+(**{SUMMARY_MODEL}** and **{TRANSLATION_MODEL}**) when they are installed, or an extractive TextRank fallback.
 
-**Limitations.** Abstractive models can misattribute names or paraphrase loosely; Hindi is machine-translated and may have
-grammar slips; scanned PDFs need OCR (not included); files up to {MAX_UPLOAD_MB} MB; first run downloads ~4 GB of models;
-CPU is slow (≈1 min per 2–4k-word document on 8 cores), GPU is much faster. A Gradio share link lasts ~72 h and only while
-the host process runs. Uploaded files are processed in temporary storage only.
+**Limitations.** LLMs and abstractive models can misattribute names or paraphrase loosely; Hindi is
+machine-translated and may have grammar slips; scanned PDFs need OCR (not included); files up to {MAX_UPLOAD_MB} MB.
+The NLLB-200 local translator is licensed **CC-BY-NC-4.0 (non-commercial)**. Uploaded files are processed in
+temporary storage only.
 """
 
 
@@ -46,9 +66,11 @@ def _badge(n, label):
         return f"<span style='color:#6b7280'>{label}: — / {MAX_WORDS} words</span>"
     ok = n <= MAX_WORDS
     cls = "badge-ok" if ok else "badge-bad"
-    return f"<span class='{cls}'>{label}: {n} / {MAX_WORDS} words {'✓' if ok else '✗'}</span>"
+    mark = "✓" if ok else "✗"
+    return f"<span class='{cls}'>{label}: {n} / {MAX_WORDS} words {mark}</span>"
 
 
+@spaces.GPU(duration=60)
 def summarize_ui(file, length, engine, progress=gr.Progress()):
     if file is None:
         raise gr.Error("Please upload a .txt, .pdf, .docx or .doc file first.")
@@ -56,7 +78,7 @@ def summarize_ui(file, length, engine, progress=gr.Progress()):
     try:
         progress(0.05, desc="Extracting text…")
         doc = extract(path.name, path.read_bytes())
-        progress(0.25, desc="Summarising and translating (first run downloads the models)…")
+        progress(0.25, desc="Summarising and translating…")
         r = summarize_document(doc, LENGTHS[length], engine)
     except ExtractionError as e:
         raise gr.Error(str(e))
@@ -78,14 +100,16 @@ def build_ui() -> gr.Blocks:
     with gr.Blocks(title="Summarizer · English & Hindi", **blocks_kw) as demo:
         demo._launch_kw = {k: v for k, v in style.items() if k not in blocks_kw}
         gr.HTML("<div id='hero'><h1>📄 Document Summarizer</h1><p>Drop a <b>PDF, DOCX, DOC or TXT</b> file → "
-                "a concise summary in <b>English</b> and <b>हिंदी</b>, each guaranteed ≤ 500 words.</p></div>")
+                "a concise summary in <b>English</b> and <b>हिंदी</b>, each guaranteed ≤ 500 words.</p>"
+                "<p style='font-size:0.95rem;color:#6b7280;margin-top:6px'>Default engine: <b>Groq</b>, "
+                "then <b>Gemini</b>. Local open-source models remain available when installed.</p></div>")
         with gr.Row(equal_height=False):
             with gr.Column(scale=4, min_width=300):
                 f = gr.File(label="Drag & drop a document (or click to browse)", file_types=list(SUPPORTED), type="filepath")
                 if SAMPLES:
                     gr.Examples(SAMPLES, inputs=f, label="…or try a sample")
                 length = gr.Radio(list(LENGTHS), value=DEFAULT_LENGTH, label="Summary length (English target)")
-                engine = gr.Radio(ENGINES, value=ENGINES[0], label="Engine")
+                engine = gr.Radio(ENGINES, value=DEFAULT_ENGINE, label="Engine")
                 btn = gr.Button("✨ Summarize", variant="primary", size="lg")
                 info = gr.Markdown()
             with gr.Column(scale=7):
@@ -105,60 +129,48 @@ def build_ui() -> gr.Blocks:
     return demo
 
 
+demo = build_ui()
+try:
+    demo.queue(max_size=4, default_concurrency_limit=1)
+except TypeError:
+    demo.queue(max_size=4)
+
+
 def main():
+    """Launch for Hugging Face Spaces or a local `python app.py` (no args).
+
+    Binds 0.0.0.0:7860 by default. Pass --share for a temporary gradio.live link.
+    Local LED/NLLB models are optional; use --warmup only when you want them preloaded.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--share", action="store_true", help="create a public gradio.live link")
-    ap.add_argument("--port", type=int, default=7860)
-    ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--warmup", action="store_true", help="download/load the models before serving")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("GRADIO_SERVER_PORT", "7860")))
+    ap.add_argument("--host", default=os.environ.get("GRADIO_SERVER_NAME", "0.0.0.0"))
+    ap.add_argument("--warmup", action="store_true", help="preload local open-source models before serving")
     a = ap.parse_args()
     if a.warmup:
         from summarizer.models import warm_up
+        logging.info("Warming up local models…")
         warm_up()
-    demo = build_ui()
-    demo.queue(max_size=8)
-    # Line-buffer stdout so the URLs appear immediately under nohup / when piped to a log file.
+        logging.info("Local models ready.")
     try:
         sys.stdout.reconfigure(line_buffering=True)
         sys.stderr.reconfigure(line_buffering=True)
     except Exception:
         pass
-    # prevent_thread_lock so we can print/flush the URLs before the process blocks.
-    # (launch() otherwise never returns, which is why a nohup log can miss the URL.)
     _, local_url, share_url = demo.launch(
         share=a.share, server_name=a.host, server_port=a.port,
-        prevent_thread_lock=True, **demo._launch_kw
+        prevent_thread_lock=True, **getattr(demo, "_launch_kw", {}),
     )
-    _announce_urls(local_url, share_url)
+    print("", flush=True)
+    print("=" * 70, flush=True)
+    print(f"Local URL        : {local_url or '(not available)'}", flush=True)
+    print(f"PUBLIC LIVE URL  : {share_url or '(not created — pass --share, or the tunnel failed)'}", flush=True)
+    print("=" * 70, flush=True)
     try:
         demo.block_thread()
     except KeyboardInterrupt:
         print("Shutting down.", flush=True)
-
-
-def _announce_urls(local_url, share_url):
-    """Print, flush and log the local and share URLs (so they are visible under nohup)."""
-    lines = [
-        "",
-        "=" * 70,
-        f"Local URL        : {local_url or '(not available)'}",
-        f"PUBLIC LIVE URL  : {share_url or '(not created — pass --share, or the tunnel failed)'}",
-        "=" * 70,
-    ]
-    if share_url:
-        lines.append("Copy the public URL above into your submission. Keep this process running.")
-    else:
-        lines.append("No public share link. Re-run with --share, or open the local URL.")
-    text = "\n".join(lines) + "\n"
-    print(text, flush=True)
-    logging.info("Local URL: %s", local_url)
-    logging.info("Public live URL: %s", share_url)
-    try:
-        Path("gradio_urls.txt").write_text(text, encoding="utf-8")
-        logging.info("URLs also written to %s", Path("gradio_urls.txt").resolve())
-        print(f"URLs also written to {Path('gradio_urls.txt').resolve()}", flush=True)
-    except Exception as e:
-        logging.warning("Could not write gradio_urls.txt: %s", e)
 
 
 if __name__ == "__main__":

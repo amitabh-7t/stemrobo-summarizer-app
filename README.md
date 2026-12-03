@@ -2,11 +2,11 @@
 
 English and Hindi document summaries, each guaranteed **≤ 500 words**.
 
-Upload a **.txt**, **.pdf**, **.docx** or **.doc** file and get a concise English summary and a Devanagari Hindi translation through a Gradio web interface. No API key is required: the default engine runs two open-source Hugging Face models on CPU or GPU.
+Upload a **.txt**, **.pdf**, **.docx** or **.doc** file and get a concise English summary and a Devanagari Hindi translation through a Gradio web interface. The **default engine** is API-based: **Groq** first (Llama 3.3 / GPT-OSS) for the English summary and the Hindi translation, then **Gemini 3.5 Flash** (or Flash-Lite) if Groq is unavailable. The 500-word cap is enforced in code. If both APIs fail, or you choose the open-source engine, it runs two Hugging Face models locally (`pszemraj/led-large-book-summary` and `facebook/nllb-200-distilled-600M`) with a TextRank fallback. The live Space uses the API engine (keys are Space secrets, not in this repo).
 
 STEMROBO Technologies AI Engineer assignment · Amitabh Thakur
 
-**Live demo:** _Hugging Face Space URL will be added here after the Space is published._
+**Live demo:** [Hugging Face Space](https://huggingface.co/spaces/amitabhthakur/stemrobo-summarizer) ([direct app](https://amitabhthakur-stemrobo-summarizer.hf.space))
 
 ## Features
 
@@ -15,7 +15,8 @@ STEMROBO Technologies AI Engineer assignment · Amitabh Thakur
 - Short / medium / detailed length targets (150 / 300 / 400 English words)
 - Side-by-side English and Hindi panels with live word counts, copy buttons, and `.txt` / `.docx` download
 - Progress updates while a file is processed, plus clear error messages (unsupported type, empty file, extraction failure)
-- Works offline with no vendor key; optional Gemini 3.5 Flash if `GEMINI_API_KEY` is set
+- Default API engine (Groq, then Gemini) when `GROQ_API_KEY` and/or `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) are set
+- Works offline with the open-source engine and no vendor key; TextRank is the last-resort fallback
 - Extractive TextRank fallback if a model cannot load
 
 ## Architecture
@@ -39,13 +40,12 @@ file → extract → clean → chunk → LED summary → word cap → NLLB (en�
 
 | Role | Model | Why this one |
 |---|---|---|
-| English summary | `pszemraj/led-large-book-summary` (LED, ~460M) | Long-document abstractive model; writes its own sentences rather than copying the source. On Sample_2, BART was faster but **79%** of its output was copied word-for-word from the story, against **16%** for LED. |
-| Hindi translation | `facebook/nllb-200-distilled-600M` | Sentence-level English→Hindi; Devanagari output. Licensed **CC-BY-NC-4.0 (non-commercial)**. |
+| Default English + Hindi | Groq (`llama-3.3-70b-versatile`, then `openai/gpt-oss-20b` / `llama-3.1-8b-instant`) | Fast hosted LLM; no local GPU or 4 GB model download. Used by the live Space. |
+| API fallback | Gemini 3.5 Flash, then Gemini 3.5 Flash-Lite | Used when Groq is unset or fails. Accepts `GEMINI_API_KEY` or `GOOGLE_API_KEY`. |
+| Optional local English | `pszemraj/led-large-book-summary` (LED, ~460M) | Long-document abstractive model for offline use; writes its own sentences rather than copying the source. On Sample_2, BART was faster but **79%** of its output was copied word-for-word from the story, against **16%** for LED. |
+| Optional local Hindi | `facebook/nllb-200-distilled-600M` | Sentence-level English→Hindi; Devanagari output. Licensed **CC-BY-NC-4.0 (non-commercial)**. |
 | Translation fallback | `Helsinki-NLP/opus-mt-en-hi` | Used if NLLB cannot load. |
 | Last-resort summary | TextRank (extractive) | No model download; picks key source sentences. |
-| Optional LLM | Gemini 3.5 Flash (Flash-Lite backup) | Enabled only when `GEMINI_API_KEY` is set. |
-
-The first run downloads about **4 GB** of model weights into the local Hugging Face cache. Later runs reuse the cache.
 
 ## How to run locally
 
@@ -62,7 +62,9 @@ python app.py --warmup                          # download/load models before se
 
 The local and public URLs are printed immediately, written to the log, and saved to `gradio_urls.txt`. Keep the process running: a Gradio share link lasts about 72 hours and stops when the process exits.
 
-Optional: `export GEMINI_API_KEY=…` before launching to enable the Gemini engine.
+Optional API keys (used by the default engine): `export GROQ_API_KEY=…` and `export GEMINI_API_KEY=…` (or `GOOGLE_API_KEY`). The live Space already has these set as secrets.
+
+The first run of the **open-source** engine downloads about **4 GB** of model weights into the local Hugging Face cache. Later runs reuse the cache.
 
 ### Layout
 
