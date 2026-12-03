@@ -106,7 +106,8 @@ def gemini_complete(prompt: str) -> tuple[str, str]:
 def english_prompt(text: str, target: int) -> str:
     return (
         f"Summarise the document below in English in at most {target} words as plain prose "
-        f"(overview, key points in order, takeaway). No headings or bullets.\n\n"
+        f"(overview, key points in order, takeaway). Do not use markdown, asterisks, "
+        f"headings, or bullet markers.\n\n"
         f"<document>\n{text}\n</document>"
     )
 
@@ -114,6 +115,7 @@ def english_prompt(text: str, target: int) -> str:
 def hindi_prompt(english: str, max_words: int) -> str:
     return (
         f"Translate the following English text into natural Devanagari Hindi, "
-        f"at most {max_words} words. Output only the Hindi text, with no English and no preamble.\n\n"
+        f"at most {max_words} words. Output only the Hindi text, with no English, "
+        f"no preamble, and no markdown or asterisks.\n\n"
         f"{english}"
     )

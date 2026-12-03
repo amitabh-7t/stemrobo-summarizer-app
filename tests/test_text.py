@@ -43,3 +43,12 @@ def test_tc16_textrank_fallback_within_budget(sample):
     text = clean_text(extract(*sample("Sample_2.pdf")).text)
     out = textrank_summary(text, 300)
     assert 50 < wc(out) <= 300
+
+
+def test_unwrap_markdown_strips_asterisks_in_english_and_hindi():
+    from summarizer.wordcap import unwrap_markdown
+    en = unwrap_markdown("**Day 1 (4 December)** opens the conference.")
+    hi = unwrap_markdown("**दिन 1 (4 दिसंबर)** कार्यक्रम की शुरुआत है।")
+    assert en == "Day 1 (4 December) opens the conference."
+    assert hi == "दिन 1 (4 दिसंबर) कार्यक्रम की शुरुआत है।"
+    assert "**" not in en and "**" not in hi

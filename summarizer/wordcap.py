@@ -30,3 +30,23 @@ def enforce_word_limit(text: str, limit: int = MAX_WORDS) -> str:
     if kept:
         return " ".join(kept)
     return " ".join(text.split()[:limit]).rstrip(",;:") + "…"       # one enormous sentence
+
+def unwrap_markdown(text: str) -> str:
+    """Turn common Markdown markers into plain text, keeping the words themselves.
+
+    Used for .txt / .docx exports so downloads do not show raw asterisks. The
+    on-screen cards render Markdown instead.
+    """
+    if not text:
+        return text or ""
+    out = text.replace("\r\n", "\n")
+    out = re.sub(r"```[\w]*\n?", "", out)
+    out = re.sub(r"`+", "", out)
+    out = re.sub(r"^[ \t]{0,3}#{1,6}[ \t]*", "", out, flags=re.M)
+    out = re.sub(r"\*\*(.+?)\*\*", r"\1", out)
+    out = re.sub(r"__(.+?)__", r"\1", out)
+    out = re.sub(r"~~(.+?)~~", r"\1", out)
+    out = re.sub(r"(?<!\*)\*(?!\*)([^\*\n]+?)(?<!\*)\*(?!\*)", r"\1", out)
+    out = re.sub(r"(?<![A-Za-z0-9_\u0900-\u097F])_([^_\n]+)_(?![A-Za-z0-9_\u0900-\u097F])", r"\1", out)
+    out = re.sub(r"^[ \t]*[-*+][ \t]+", "", out, flags=re.M)
+    return out

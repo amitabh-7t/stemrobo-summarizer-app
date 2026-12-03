@@ -33,7 +33,10 @@ SAMPLES = sorted(str(p) for p in (Path(__file__).parent / "samples").glob("*") i
 SAMPLE_1 = next((p for p in SAMPLES if Path(p).name == "Sample_1.pdf"), SAMPLES[0] if SAMPLES else None)
 
 # Gradio's API changed between major versions; adapt instead of pinning one version.
-_COPY = {"buttons": ["copy"]} if "buttons" in inspect.signature(gr.Textbox.__init__).parameters else {"show_copy_button": True}
+_MD_KW = {}
+_md_params = inspect.signature(gr.Markdown.__init__).parameters
+if "buttons" in _md_params:
+    _MD_KW["buttons"] = ["copy"]
 
 # Short / Medium / Detailed — always capped at 500 words in code.
 LENGTH_CHOICES = {"Short": 150, "Medium": 300, "Detailed": 400}
@@ -212,28 +215,47 @@ div:has(> #sample-btn), .block:has(#sample-btn), .form:has(#sample-btn) {
   display: flex !important;
   flex-direction: column !important;
 }
-.result-card textarea {
-  height: 520px !important;
-  min-height: 520px !important;
-  max-height: 520px !important;
-  overflow-y: auto !important;
-  resize: none !important;
+/* Result cards grow with their content. No fixed height and no inner scrollbar. */
+.result-card,
+.result-card > .block,
+.result-card .wrap,
+.result-card .md,
+.result-card .prose,
+.summary-md,
+#en-summary,
+#hi-summary {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-y: visible !important;
 }
 /* Word-count strip should sit inside the card, not as a second boxed block. */
 .result-card .html-container,
 .result-card .html-container .wrap,
-.result-card .html-container .block,
-.result-card .prose {
+.result-card .html-container .block {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   padding: 4px 12px 0 !important;
 }
+.summary-md, #en-summary, #hi-summary {
+  padding: 4px 16px 16px !important;
+}
+.summary-md p, .summary-md li { margin: 0 0 0.85em; line-height: 1.7; }
+.summary-md h1, .summary-md h2, .summary-md h3, .summary-md h4, .summary-md strong {
+  color: var(--ink);
+  font-weight: 650;
+  margin: 0.9em 0 0.4em;
+  line-height: 1.35;
+}
+.summary-md h1:first-child, .summary-md h2:first-child, .summary-md h3:first-child, .summary-md p:first-child {
+  margin-top: 0;
+}
 .word-count { font-size: 0.92rem; padding: 2px 2px 0; }
 .badge-ok { color: var(--good); font-weight: 650; }
 .badge-bad { color: var(--bad); font-weight: 650; }
 .badge-idle { color: var(--muted); font-weight: 500; }
-.hindi textarea, .hindi input {
+.hindi, .hindi p, .hindi li, .hindi h1, .hindi h2, .hindi h3, .hindi h4, .hindi strong, .hindi td {
   font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif !important;
   font-size: 17px !important; line-height: 1.75 !important;
 }
@@ -421,23 +443,24 @@ def build_ui() -> gr.Blocks:
         btn = gr.Button("Summarize", variant="primary", size="lg", elem_id="summarize-btn")
         status = gr.HTML("", elem_id="status")
         with gr.Column(visible=False, elem_id="results-panel") as results_panel:
-            with gr.Row(elem_id="results-row", equal_height=True):
+            with gr.Row(elem_id="results-row", equal_height=False):
                 with gr.Column(elem_classes="result-card"):
                     en_count = gr.HTML(_badge(None, "English"))
-                    en = gr.Textbox(
+                    en = gr.Markdown(
+                        value="",
                         label="English summary",
-                        lines=16,
-                        interactive=False,
-                        **_COPY,
+                        elem_id="en-summary",
+                        elem_classes=["summary-md"],
+                        **_MD_KW,
                     )
                 with gr.Column(elem_classes="result-card"):
                     hi_count = gr.HTML(_badge(None, "Hindi"))
-                    hi = gr.Textbox(
+                    hi = gr.Markdown(
+                        value="",
                         label="हिंदी सारांश  ·  Hindi summary",
-                        lines=16,
-                        interactive=False,
-                        elem_classes="hindi",
-                        **_COPY,
+                        elem_id="hi-summary",
+                        elem_classes=["summary-md", "hindi"],
+                        **_MD_KW,
                     )
             with gr.Row(elem_id="downloads"):
                 d_txt = gr.DownloadButton("Download .txt", variant="secondary")
